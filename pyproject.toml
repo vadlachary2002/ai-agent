@@ -35,3 +35,6 @@ where = ["src"]
 
 [tool.setuptools.package-dir]
 "" = "src"
+
+[tool.poetry]
+package-mode = false
