@@ -1,0 +1,76 @@
+Metadata-Version: 2.4
+Name: wc-ask-agent
+Version: 0.1.0
+Summary: WhiteCarrot ASK agent service (LangGraph + LlamaIndex).
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.115.0
+Requires-Dist: uvicorn>=0.30.0
+Requires-Dist: langgraph>=0.3.30
+Requires-Dist: langchain>=0.3.15
+Requires-Dist: langchain-core>=0.3.30
+Requires-Dist: langchain-openai>=0.2.1
+Requires-Dist: llama-index-core>=0.12.0
+Requires-Dist: llama-index-llms-openai>=0.3.0
+Requires-Dist: llama-index-embeddings-openai>=0.3.0
+Requires-Dist: python-dotenv>=1.0.1
+Requires-Dist: notion-client>=2.2.1
+Requires-Dist: pydantic>=2.10.0
+Requires-Dist: pydantic-settings>=2.7.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.3.0; extra == "dev"
+Requires-Dist: httpx>=0.28.0; extra == "dev"
+
+# WhiteCarrot ASK Agent (V1)
+
+Single-loop ASK agent using LangGraph and LlamaIndex.
+
+## What this service does
+
+- Ingests knowledge from backend `feature.md` files and Notion pages.
+- Builds a local vector index with incremental sync metadata.
+- Runs a single-loop ASK graph with retrieval and guardrails.
+- Returns HTML-formatted responses with citations and suggestions.
+
+## Project layout
+
+```txt
+src/ask_agent/
+  api/              # FastAPI app
+  config/           # environment + LLM config
+  knowledge/        # loaders, sync/index, retrieval, citations
+  primary/          # graph, nodes, routes, prompts, tools
+  shared/           # typed state + constants
+```
+
+## Local setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -U "langgraph-cli[inmem]"
+python -m pip install -e .
+```
+
+Copy `.env.example` to `.env` and fill required values.
+
+## Run locally
+
+```bash
+uvicorn ask_agent.api.app:app --app-dir src --host 0.0.0.0 --port 8091 --reload
+```
+
+## Manual full reindex
+
+```bash
+curl -X POST "http://localhost:8091/sync?full_reindex=true"
+```
+
+## Verify retrieval + ask endpoint
+
+```bash
+curl -X POST "http://localhost:8091/ask" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"How do I add a new job?"}'
+```
