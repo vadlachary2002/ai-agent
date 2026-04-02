@@ -3,7 +3,7 @@ name = "wc-ask-agent"
 version = "0.1.0"
 description = "WhiteCarrot ASK agent service (LangGraph + LlamaIndex)."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<4.0"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn>=0.30.0",
